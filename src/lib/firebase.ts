@@ -1,20 +1,30 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, where, orderBy, getDocFromServer, setDoc } from 'firebase/firestore';
+import { getFunctions } from 'firebase/functions';
 
-// Configuration Firebase
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_APP_FIREBASE_API_KEY || import.meta.env.VITE_FIREBASE_API_KEY || "",
-  authDomain: import.meta.env.VITE_APP_FIREBASE_AUTH_DOMAIN || import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
-  projectId: import.meta.env.VITE_APP_FIREBASE_PROJECT_ID || import.meta.env.VITE_FIREBASE_PROJECT_ID || "",
-  appId: import.meta.env.VITE_APP_FIREBASE_APP_ID || import.meta.env.VITE_FIREBASE_APP_ID || "",
-  firestoreDatabaseId: import.meta.env.VITE_APP_FIREBASE_DATABASE_ID || import.meta.env.VITE_FIREBASE_DATABASE_ID || "(default)",
-};
+const FIRESTORE_DATABASE_ID = 'ai-studio-6693610d-2ec3-486d-82e1-c607e64f8c71';
+const FUNCTIONS_REGION = 'europe-west2';
+
+// In production the web config is served by Firebase Hosting, so no key is baked into the bundle.
+async function loadFirebaseConfig() {
+  if (import.meta.env.DEV) {
+    return {
+      apiKey: import.meta.env.VITE_APP_FIREBASE_API_KEY || "",
+      authDomain: import.meta.env.VITE_APP_FIREBASE_AUTH_DOMAIN || "",
+      projectId: import.meta.env.VITE_APP_FIREBASE_PROJECT_ID || "",
+      appId: import.meta.env.VITE_APP_FIREBASE_APP_ID || "",
+    };
+  }
+  const res = await fetch('/__/firebase/init.json');
+  return res.json();
+}
 
 // Initialize Firebase SDK
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const app = initializeApp(await loadFirebaseConfig());
+export const db = getFirestore(app, FIRESTORE_DATABASE_ID);
 export const auth = getAuth(app);
+export const functions = getFunctions(app, FUNCTIONS_REGION);
 export const googleProvider = new GoogleAuthProvider();
 
 export enum OperationType {

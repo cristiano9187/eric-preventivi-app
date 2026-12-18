@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "n8n-yamehomepub"
+  },
+  "targets": {
+    "n8n-yamehomepub": {
+      "hosting": {
+        "app": ["eric-preventivi"]
+      }
+    }
+  }
+}

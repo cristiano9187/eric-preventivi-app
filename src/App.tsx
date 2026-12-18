@@ -170,21 +170,10 @@ export default function App() {
   }, [isAuthReady, user, isAllowed]);
 
   useEffect(() => {
-    // Load logo
-    const loadLogo = async () => {
-      const savedLogo = localStorage.getItem('plumbing_logo');
-      if (savedLogo) {
-        setLogo(savedLogo);
-      } else {
-        const generated = await generatePlumbingLogo();
-        if (generated) {
-          const compressed = await compressImage(generated);
-          setLogo(compressed);
-          localStorage.setItem('plumbing_logo', compressed);
-        }
-      }
-    };
-    loadLogo();
+    const savedLogo = localStorage.getItem('plumbing_logo');
+    if (savedLogo) {
+      setLogo(savedLogo);
+    }
   }, []);
 
   const handleSaveQuote = async (q: Quote) => {
@@ -833,7 +822,7 @@ export default function App() {
                                 localStorage.setItem('plumbing_logo', compressed);
                                 setToast({ message: 'Logo rigenerato con successo!', type: 'success' });
                               } else {
-                                setToast({ message: 'Errore nella generazione del logo. Verifica la tua API Key.', type: 'error' });
+                                setToast({ message: 'Errore nella generazione del logo.', type: 'error' });
                               }
                             } catch (err) {
                               console.error('Logo generation error:', err);
